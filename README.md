@@ -4,6 +4,14 @@ Ultra-low-latency (`1000 Hz`, `< 1 ms`), zero-dependency native Windows C++17 ut
 
 ---
 
+## Screenshots
+
+| Compact Settings Window | On-Demand Live Controller Tester |
+| :---: | :---: |
+| <img src="docs/settings.png" alt="SwitchSwapper Settings Window" width="320"> | <img src="docs/tester.png" alt="SwitchSwapper Live Controller Tester" width="520"> |
+
+---
+
 ## Download
 
 Download the standalone 64-bit Windows executable (no `.NET`, no external DLLs, no installer required):
