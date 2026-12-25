@@ -8,8 +8,8 @@ Ultra-low-latency (`<1 ms`, `1000 Hz`), zero-dependency Windows utility that rea
 
 ## Download / دانلود نسخه آماده
 
-فایل آماده `SwitchSwapper.exe` (ویندوز ۶۴-بیتی، بدون نیاز به نصب هیچ runtime یا DLL) را از بخش Releases دانلود کن:
-- **[Download SwitchSwapper.exe (v1.0.0)](https://github.com/ehsun-sh/SwitchSwapper/releases/latest)**
+فایل آماده `SwitchSwapper.exe` (ویندوز ۶۴-بیتی، فقط ۴۸ کیلوبایت، بدون نیاز به نصب هیچ runtime یا DLL) را مستقیم دانلود کن:
+- **[Download SwitchSwapper.exe (Windows x64)](https://github.com/ehsun-sh/SwitchSwapper/raw/main/bin/SwitchSwapper.exe)**
 
 ---
 
