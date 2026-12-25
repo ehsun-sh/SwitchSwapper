@@ -1,14 +1,14 @@
-# SwitchSwapper (C++17)
+# SwitchSwapper (C++17 Native Windows GUI)
 
-Ultra-low-latency (`<1 ms`, `1000 Hz`), zero-dependency Windows utility that reads a Nintendo Switch controller connected in Xbox (XInput) mode and outputs a virtual Xbox 360 controller with **`A↔B`** and **`X↔Y`** swapped.
+Ultra-low-latency (`<1 ms`, `1000 Hz`), zero-dependency Windows GUI utility (~98 KB) that reads a Nintendo Switch controller connected in Xbox (XInput) mode and outputs a virtual Xbox 360 controller with **`A↔B`** and **`X↔Y`** swapped.
 
-برنامه فوق‌سبک و بسیار سریع (تأخیر زیر ۱ میلی‌ثانیه، حجم حدود ۴۸ کیلوبایت) برای ویندوز که ورودی کنترلر Nintendo Switch متصل‌شده در حالت Xbox را می‌خواند و به‌صورت یک کنترلر مجازی Xbox 360 با جای دکمه‌های اصلاح‌شده (`A↔B` و `X↔Y`) تحویل می‌دهد.
+برنامه ویندوزی فوق‌سبک و بسیار سریع (فقط ~۹۸ کیلوبایت، تأخیر زیر ۱ میلی‌ثانیه) با رابط کاربری تیره، اجرای پس‌زمینه در **System Tray** و پنجره مجزای **Controller Tester** برای نمایش زنده دکمه‌ها و آنالوگ‌ها.
 
 ---
 
 ## Download / دانلود نسخه آماده
 
-فایل آماده `SwitchSwapper.exe` (ویندوز ۶۴-بیتی، فقط ۴۸ کیلوبایت، بدون نیاز به نصب هیچ runtime یا DLL) را مستقیم دانلود کن:
+فایل آماده `SwitchSwapper.exe` (ویندوز ۶۴-بیتی، بدون نیاز به نصب هیچ runtime یا DLL) را مستقیم دانلود کن:
 - **[Download SwitchSwapper.exe (Windows x64)](https://github.com/ehsun-sh/SwitchSwapper/raw/main/bin/SwitchSwapper.exe)**
 
 ---
@@ -24,44 +24,41 @@ Ultra-low-latency (`<1 ms`, `1000 Hz`), zero-dependency Windows utility that rea
 
 ---
 
-## Features / ویژگی‌ها
+## How It Works / امکانات برنامه
 
-- **Direct ViGEmBus kernel IOCTL** — no `ViGEmClient.dll`, no `.NET`, no external libraries.
-- **1000 Hz (`1 ms`) polling** with `timeBeginPeriod(1)` and `THREAD_PRIORITY_HIGHEST`.
-- **Zero heap allocations** in the hot loop; sends reports only when controller state changes (`dwPacketNumber`) for ~0% idle CPU.
-- **Self-loop safe** — queries `IOCTL_XUSB_GET_USER_INDEX` to always ignore its own virtual controller slot.
-- **Rumble forwarding** — forwards game vibration (`LargeMotor` / `SmallMotor`) back to your physical controller.
-- **Guide/Home button support** via `XInputGetStateEx` (ordinal `100`).
-- **Bluetooth hot-plug safe** — automatically neutralizes virtual inputs on disconnect and reconnects seamlessly.
+### 1. Compact Settings Window (پنجره اصلی تنظیمات)
+- **Swap `A ↔ B`** & **Swap `X ↔ Y`** — سوییچ‌های مستقل برای تطابق کامل با چیدمان Nintendo Switch.
+- **Rumble Forwarding** — انتقال ویبره بازی‌ها به کنترلر فیزیکی.
+- **Polling Speed** — انتخاب سرعت خواندن ورودی (`250Hz` / `500Hz` / `1000Hz`).
+- **Start & Hide to System Tray** — با زدن دکمه **Start**، موتور ۱۰۰۰ هرتز فعال می‌شود و برنامه مستقیم به **System Tray** (کنار ساعت ویندوز) می‌رود تا مزاحم بازی نشود.
 
----
+### 2. System Tray Menu (منوی کنار ساعت ویندوز)
+- **کلیک چپ روی آیکون:** باز کردن دوباره پنجره تنظیمات
+- **کلیک راست روی آیکون:**
+  - `Open Settings`
+  - `Controller Tester (Live Buttons)` — باز کردن پنجره نمایش زنده دکمه‌ها
+  - `Swap A ↔ B` / `Swap X ↔ Y` / `Rumble`
+  - `Start / Stop Remapper`
+  - `Quit`
 
-## Controls / کلیدهای کنترلی حین اجرا
-
-| Key | Action |
-|---|---|
-| `Space` | Toggle both `A↔B` and `X↔Y` swap ON/OFF |
-| `A` | Toggle `A↔B` swap only |
-| `X` | Toggle `X↔Y` swap only |
-| `Q` / `Esc` / `Ctrl+C` | Clean exit & unplug virtual controller |
-
-### CLI Flags / آپشن‌های خط فرمان
-```cmd
-SwitchSwapper.exe [--hz 60..1000] [--no-ab] [--no-xy] [--no-rumble]
-```
+### 3. On-Demand Live Controller Tester (پنجره نمایش زنده دکمه‌ها)
+- از دکمه **`Controller Tester (Show Live Keys)`** داخل تنظیمات یا از منوی System Tray باز می‌شود.
+- نمایش زنده همه دکمه‌ها روی نقشه کنترلر: `ABXY` (با نمایش هم‌زمان خروجی Xbox و سیگنال خام)، `D-Pad`، آنالوگ چپ و راست (`L3`/`R3`)، تریگرهای آنالوگ (`LT`/`RT`)، بامپرها (`LB`/`RB`)، دکمه‌های `- / HOME / +` و نوار زنده ویبره (`L-Motor` / `R-Motor`).
+- نوار پایین پنجره به‌صورت لحظه‌ای نشان می‌دهد **کدام دکمه فیزیکی زده شده ← چه دکمه‌ای به بازی ارسال می‌شود**.
+- با بستن پنجره Tester، مصرف گرافیکی به `0%` برمی‌گردد و موتور در System Tray به کارش ادامه می‌دهد.
 
 ---
 
 ## Build from Source / کامپایل از سورس
 
-No external SDKs needed — only built-in Windows headers (`setupapi.lib`, `winmm.lib`):
+No external SDKs needed — only built-in Windows libraries:
 
 - **MSVC (Visual Studio Developer Command Prompt):**
   ```cmd
-  cl /O2 /EHsc /std:c++17 switch_swapper.cpp /Fe:SwitchSwapper.exe
+  cl /O2 /EHsc /std:c++17 switch_swapper.cpp /Fe:SwitchSwapper.exe /link /SUBSYSTEM:WINDOWS
   ```
 - **MinGW-w64 / MSYS2:**
   ```cmd
-  g++ -O3 -std=c++17 -fno-exceptions -fno-rtti -static -s switch_swapper.cpp -o SwitchSwapper.exe -lsetupapi -lwinmm
+  g++ -O3 -std=c++17 -fno-exceptions -fno-rtti -mwindows -static -s switch_swapper.cpp -o SwitchSwapper.exe -lgdiplus -ldwmapi -lsetupapi -lwinmm -lshell32 -luser32 -lgdi32 -lole32
   ```
 - Or just run `build.bat`.
