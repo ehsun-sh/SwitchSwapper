@@ -1,0 +1,74 @@
+name: Build & Release Windows x64
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile SwitchSwapper.exe (MSVC x64, static CRT)
+        shell: cmd
+        run: |
+          cl /nologo /O2 /EHsc /std:c++17 /MT /D_CRT_SECURE_NO_WARNINGS switch_swapper.cpp /Fe:SwitchSwapper.exe /link /SUBSYSTEM:WINDOWS
+          dir SwitchSwapper.exe
+
+      - name: Package Release Artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item SwitchSwapper.exe dist/SwitchSwapper.exe
+          Copy-Item README.md dist/README.md
+          Copy-Item LICENSE dist/LICENSE
+          Compress-Archive -Path dist/* -DestinationPath SwitchSwapper-win64.zip -Force
+          $hashExe = (Get-FileHash SwitchSwapper.exe -Algorithm SHA256).Hash.ToLower()
+          $hashZip = (Get-FileHash SwitchSwapper-win64.zip -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$hashExe  SwitchSwapper.exe"
+            "$hashZip  SwitchSwapper-win64.zip"
+          ) | Set-Content -Encoding UTF8 SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $notes = @"
+          ## SwitchSwapper $tag (Windows x64)
+
+          Ultra-low-latency (1000 Hz, <1 ms), zero-dependency native C++17 remapper for Nintendo Switch controllers connected in Xbox mode (``A <-> B``, ``X <-> Y``).
+
+          ### Downloads
+          - **SwitchSwapper.exe** — Standalone 64-bit Windows GUI executable (statically linked MSVC ``/MT``, no VC++ Redistributable or external DLLs required)
+          - **SwitchSwapper-win64.zip** — Executable + README + LICENSE
+          - **SHA256SUMS.txt** — SHA-256 checksums
+
+          ### One-Time Prerequisites
+          1. Install [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases) *(Required)*
+          2. Install [HidHide](https://github.com/nefarius/HidHide/releases) *(Recommended — hides the physical controller from games so they only see the remapped virtual controller)*
+          "@
+          gh release create $tag SwitchSwapper.exe SwitchSwapper-win64.zip SHA256SUMS.txt `
+            --title "SwitchSwapper $tag (Windows x64)" `
+            --notes $notes `
+            --latest
