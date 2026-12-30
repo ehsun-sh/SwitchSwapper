@@ -14,9 +14,10 @@ Ultra-low-latency (`1000 Hz`, `< 1 ms`), zero-dependency native Windows C++17 ut
 
 ## Download
 
-Download the standalone 64-bit Windows executable (no `.NET`, no external DLLs, no installer required):
+Download the standalone 64-bit Windows executable from **[GitHub Releases](https://github.com/ehsun-sh/SwitchSwapper/releases/latest)** (statically linked MSVC x64 — no `.NET`, no VC++ Redistributable, no external DLLs):
 
-- **[Download SwitchSwapper.exe (Windows x64)](https://github.com/ehsun-sh/SwitchSwapper/raw/main/bin/SwitchSwapper.exe)**
+- **[Download SwitchSwapper.exe (Latest Release)](https://github.com/ehsun-sh/SwitchSwapper/releases/latest/download/SwitchSwapper.exe)**
+- **[Download SwitchSwapper-win64.zip (Latest Release)](https://github.com/ehsun-sh/SwitchSwapper/releases/latest/download/SwitchSwapper-win64.zip)**
 
 ---
 

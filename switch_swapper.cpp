@@ -536,18 +536,18 @@ private:
 
     static DWORD WINAPI rumbleProc(LPVOID param) {
         auto* self = static_cast<Engine*>(param);
-        UCHAR large = 0, small = 0, led = 0;
+        UCHAR largeMotor = 0, smallMotor = 0, led = 0;
         while (self->shared.workerAlive.load(std::memory_order_acquire)) {
-            if (!self->vpad.waitNotification(self->stopEvent, large, small, led)) break;
-            self->shared.rumbleLargeAtomic.store(large, std::memory_order_relaxed);
-            self->shared.rumbleSmallAtomic.store(small, std::memory_order_relaxed);
+            if (!self->vpad.waitNotification(self->stopEvent, largeMotor, smallMotor, led)) break;
+            self->shared.rumbleLargeAtomic.store(largeMotor, std::memory_order_relaxed);
+            self->shared.rumbleSmallAtomic.store(smallMotor, std::memory_order_relaxed);
 
             int slot = self->shared.physicalSlotAtomic.load(std::memory_order_acquire);
             if (slot >= 0 && self->xinput.setState) {
                 XINPUT_VIBRATION vib{};
                 if (self->shared.rumbleEnabled.load(std::memory_order_relaxed)) {
-                    vib.wLeftMotorSpeed  = static_cast<WORD>(large) * 257u;
-                    vib.wRightMotorSpeed = static_cast<WORD>(small) * 257u;
+                    vib.wLeftMotorSpeed  = static_cast<WORD>(largeMotor) * 257u;
+                    vib.wRightMotorSpeed = static_cast<WORD>(smallMotor) * 257u;
                 }
                 self->xinput.setState(static_cast<DWORD>(slot), &vib);
             }
